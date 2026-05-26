@@ -1,0 +1,96 @@
+/* Soluciones para selectores RTL problemáticos en Ionic */
+
+/* 
+ * Este archivo proporciona soluciones para los siguientes errores:
+ * - :host-context([dir=rtl]) .ion-float-md-end -> Unknown pseudo-class :host-context([object Object])
+ * - .ion-float-md-end:dir(rtl) -> Unknown pseudo-class :dir
+ * - :host-context([dir=rtl]) .ion-float-lg-start -> Unknown pseudo-class :host-context([object Object])
+ * - .ion-float-lg-start:dir(rtl) -> Unknown pseudo-class :dir
+ */
+
+/* Soluciones para selectores :host-context y :dir */
+
+/* Soluciones para tamaño por defecto */
+[dir=rtl] .ion-float-start {
+  float: right !important;
+}
+
+[dir=rtl] .ion-float-end {
+  float: left !important;
+}
+
+html[dir=rtl] .ion-float-start {
+  float: right !important;
+}
+
+html[dir=rtl] .ion-float-end {
+  float: left !important;
+}
+
+/* Soluciones para tamaño sm */
+[dir=rtl] .ion-float-sm-start {
+  float: right !important;
+}
+
+[dir=rtl] .ion-float-sm-end {
+  float: left !important;
+}
+
+html[dir=rtl] .ion-float-sm-start {
+  float: right !important;
+}
+
+html[dir=rtl] .ion-float-sm-end {
+  float: left !important;
+}
+
+/* Soluciones para tamaño md */
+[dir=rtl] .ion-float-md-start {
+  float: right !important;
+}
+
+[dir=rtl] .ion-float-md-end {
+  float: left !important;
+}
+
+html[dir=rtl] .ion-float-md-start {
+  float: right !important;
+}
+
+html[dir=rtl] .ion-float-md-end {
+  float: left !important;
+}
+
+/* Soluciones para tamaño lg */
+[dir=rtl] .ion-float-lg-start {
+  float: right !important;
+}
+
+[dir=rtl] .ion-float-lg-end {
+  float: left !important;
+}
+
+html[dir=rtl] .ion-float-lg-start {
+  float: right !important;
+}
+
+html[dir=rtl] .ion-float-lg-end {
+  float: left !important;
+}
+
+/* Soluciones para tamaño xl */
+[dir=rtl] .ion-float-xl-start {
+  float: right !important;
+}
+
+[dir=rtl] .ion-float-xl-end {
+  float: left !important;
+}
+
+html[dir=rtl] .ion-float-xl-start {
+  float: right !important;
+}
+
+html[dir=rtl] .ion-float-xl-end {
+  float: left !important;
+} 

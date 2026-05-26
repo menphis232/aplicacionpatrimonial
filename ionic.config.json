@@ -1,0 +1,7 @@
+{
+  "name": "Seguridad patrimonial",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

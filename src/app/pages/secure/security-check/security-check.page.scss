@@ -1,0 +1,415 @@
+.scan-box {
+    border: 2px solid rgb(177, 2, 2);
+    box-shadow: 0 0 0 100vmax rgb(0, 0, 0, 0.5);
+    content: "";
+    display: block;
+    left: 50%;
+    height: 300px;
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 300px;
+    }
+    .scan-button {
+    margin: 0px;
+    position: absolute;
+    bottom: 100px;
+    width: 100vw;
+    height: 50px;
+    z-index: 11;
+    }
+
+    .scanner-active {
+        --ion-background-color: transparent !important;
+      }
+      .scanner-active ion-content {
+        --background: transparent !important;
+      }
+
+.content-container {
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.search-container {
+  margin-bottom: 16px;
+
+  .custom-searchbar {
+    --border-radius: 12px;
+    --background: var(--ion-color-light);
+    --box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.vulnerability-card {
+  background: var(--ion-color-light);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: transform 0.3s ease;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-4px);
+  }
+
+  .card-header {
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--ion-color-light);
+
+    .header-info {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+
+      .card-icon {
+        font-size: 24px;
+        color: var(--ion-color-primary);
+      }
+
+      .header-text {
+        h2 {
+          margin: 0;
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--ion-color-dark);
+        }
+
+        .date {
+          margin: 4px 0 0;
+          font-size: 13px;
+          color: var(--ion-color-medium);
+        }
+      }
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+  }
+
+  .card-content {
+    padding: 16px;
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: var(--ion-color-medium);
+
+      ion-icon {
+        font-size: 18px;
+        color: var(--ion-color-primary);
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  &.skeleton {
+    pointer-events: none;
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--ion-color-medium);
+
+  ion-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+  }
+}
+
+.fab-button {
+  margin: 16px;
+}
+
+// Estilos para el Alert personalizado
+::ng-deep .custom-alert {
+  --backdrop-opacity: 0.6;
+
+  .alert-wrapper {
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    padding: 16px;
+  }
+
+  .alert-content {
+    text-align: center;
+    padding: 20px 0;
+
+    .alert-icon {
+      margin: 0 auto 16px;
+      width: 64px;
+      height: 64px;
+      background: var(--ion-color-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      ion-icon {
+        font-size: 32px;
+        color: #bb2223;
+      }
+    }
+
+    h2 {
+      color: var(--ion-color-dark);
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 8px;
+    }
+
+    p {
+      color: var(--ion-color-medium);
+      font-size: 14px;
+      line-height: 1.4;
+      margin: 0;
+      padding: 0 16px;
+    }
+  }
+
+  .alert-button-group {
+    padding: 8px;
+    gap: 8px;
+
+    .alert-button {
+      border-radius: 8px;
+      font-weight: 500;
+      padding: 12px;
+      margin: 0;
+    }
+
+    .alert-button-cancel {
+      color: var(--ion-color-medium);
+      background: var(--ion-color-light);
+    }
+
+    .alert-button-confirm {
+      color: white;
+      background: #bb2223;
+    }
+  }
+}
+
+// Estilos para los tabs
+.custom-segment {
+  margin: 0 0 16px 0;
+  border-radius: 12px;
+  background: var(--ion-color-light);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  
+  ion-segment-button {
+    --color: var(--ion-color-medium);
+    --color-checked: var(--ion-color-primary);
+    --background-checked: white;
+    --indicator-color: var(--ion-color-primary);
+    
+    ion-label {
+      font-weight: 500;
+      font-size: 14px;
+    }
+    
+    ion-badge {
+      margin-left: 8px;
+      font-size: 11px;
+      min-width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+// Estilos para tarjetas de tours pendientes
+.pending-tour-card {
+  background: var(--ion-color-light);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  border-left: 4px solid var(--ion-color-warning);
+  transition: transform 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  .card-header {
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid rgba(var(--ion-color-warning-rgb), 0.2);
+
+    .header-info {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+
+      .pending-icon {
+        font-size: 24px;
+        color: var(--ion-color-warning);
+      }
+
+      .header-text {
+        h2 {
+          margin: 0;
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--ion-color-dark);
+        }
+
+        .date {
+          margin: 4px 0 0;
+          font-size: 13px;
+          color: var(--ion-color-medium);
+        }
+      }
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+  }
+
+  .card-content {
+    padding: 16px;
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: var(--ion-color-medium);
+      font-size: 14px;
+
+      ion-icon {
+        font-size: 18px;
+        color: var(--ion-color-warning);
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+  
+  .card-actions {
+    padding: 12px 16px 16px;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    border-top: 1px solid rgba(var(--ion-color-warning-rgb), 0.2);
+    
+    ion-button {
+      font-size: 13px;
+      --padding-start: 12px;
+      --padding-end: 12px;
+      
+      ion-icon {
+        font-size: 16px;
+      }
+    }
+  }
+}
+
+// Estilos para las alertas de error de validación
+::ng-deep .error-alert {
+  --backdrop-opacity: 0.8;
+
+  .alert-wrapper {
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(220, 53, 69, 0.3);
+    border: 2px solid #dc3545;
+    max-width: 90vw;
+  }
+
+  .alert-head {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: white;
+    border-radius: 14px 14px 0 0;
+    padding: 16px 20px;
+    
+    .alert-title {
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+    }
+  }
+
+  .alert-message {
+    padding: 20px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #495057;
+    background: #fff;
+    
+    .error-info {
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 12px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+    }
+  }
+
+  .alert-button-group {
+    padding: 16px 20px 20px;
+    gap: 12px;
+
+    .alert-button {
+      border-radius: 8px;
+      font-weight: 500;
+      padding: 12px 20px;
+      margin: 0;
+      min-width: 120px;
+    }
+
+    .alert-button-cancel {
+      color: #6c757d;
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+    }
+
+    .alert-button-confirm {
+      color: white;
+      background: #dc3545;
+      border: 1px solid #dc3545;
+      
+      &:hover {
+        background: #c82333;
+        border-color: #c82333;
+      }
+    }
+  }
+}

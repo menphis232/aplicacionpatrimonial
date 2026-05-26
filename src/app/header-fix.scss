@@ -1,0 +1,36 @@
+/* Estilos para restaurar el ion-header */
+ion-header {
+  --background: var(--ion-color-primary);
+  --color: var(--ion-color-primary-contrast);
+  --border-color: transparent;
+}
+
+ion-toolbar {
+  --background: var(--ion-color-primary);
+  --color: var(--ion-color-primary-contrast);
+  --border-color: transparent;
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+  --padding-start: 10px;
+  --padding-end: 10px;
+}
+
+ion-title {
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+
+ion-back-button {
+  --color: var(--ion-color-primary-contrast);
+}
+
+/* Asegurarse de que los botones en el header tengan el color correcto */
+ion-header ion-button {
+  --color: var(--ion-color-primary-contrast);
+}
+
+/* Restaurar el estilo de la barra de estado en iOS */
+.ios ion-header {
+  --ion-toolbar-padding-top: env(safe-area-inset-top);
+} 

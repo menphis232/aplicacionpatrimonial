@@ -1,0 +1,235 @@
+button.add-btn, button.remove-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: var(--ion-color-danger);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 5px;
+  }
+  
+  button.add-btn {
+    color: var(--ion-color-primary);
+  }
+  
+  button.remove-btn {
+    color: var(--ion-color-danger);
+  }
+  
+  .dynamic-fields {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  
+  .dynamic-fields .input-field {
+    flex: 1;
+  }
+  
+  .dynamic-fields .actions {
+    display: flex;
+    align-items: center;
+  }
+  // input[type="date"] {
+  //   width: 100%;
+  //   padding: 10px;
+  //   border: 1px solid var(--ion-color-medium);
+  //   border-radius: 5px;
+  //   font-size: 16px;
+  //   color: var(--ion-color-dark);
+  //   box-sizing: border-box;
+  // }
+  
+  // input[type="date"]::-webkit-calendar-picker-indicator {
+  //   cursor: pointer;
+  //   filter: invert(0.5);
+  // }
+  ion-item {
+    --inner-padding-end: 0;
+    --inner-padding-start: 0;
+    --inner-padding-top: 0;
+    --inner-padding-bottom: 0;
+    border: none;
+    margin: 0;
+  }
+  
+  ion-list {
+    padding: 0;
+    margin: 0;
+  }
+  
+  form.form-default {
+    margin-bottom: 20px;
+  }
+      
+  // ion-datetime {
+  //   display: none;
+  // }
+  
+  ion-datetime.visible {
+    display: block;
+  }
+  
+  ion-button {
+    border: none;
+    box-shadow: none;
+  }
+
+
+  // ion-datetime {
+  //   display: none;
+  // }
+  
+  // ion-datetime.visible {
+  //   display: block;
+  // }
+  
+  ion-button {
+    border: none;
+    box-shadow: none;
+  }
+  
+  .enviroment-report-item,
+  .hazardous-material-item,
+  .space-distribution-item,
+  .potential-event-item,
+  .observation-item {
+    margin-bottom: 16px;
+  }
+  
+  ion-item {
+    --border-style: none;
+  }
+  
+  ion-input {
+    --padding-start: 0;
+  }
+  
+  ion-button .icon {
+    font-size: 16px;
+    color: rgba(0, 0, 0, 0.6);
+  }
+  
+  
+
+
+
+  .custom-input,
+.custom-select {
+  border: 1px solid #c4c4c4; /* Estilo del borde similar al ion-select */
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.custom-datetime {
+  border: 1px solid #c4c4c4;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.bordered-box {
+  border: 1px dashed #c4c4c4; /* Borde dashed para las cajas */
+  border-radius: 4px;
+  padding: 16px;
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.remove-button {
+  --color: #d9534f;
+  --background: #fff;
+  --border-color: #d9534f;
+  margin-left: 8px;
+}
+
+.show-calendar-button {
+  margin-top: 8px;
+}
+
+
+.full-width-item {
+  width: 100%;
+}
+
+.full-width-box {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 16px;
+}
+
+.bordered-box {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 16px;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.full-width-item {
+  width: 100%;
+}
+
+.full-width-box {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 16px;
+}
+
+.bordered-box {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.flex-column ion-item {
+  display: block;
+}
+
+.flex-column ion-label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.flex-column ion-input,
+.flex-column ion-select,
+.flex-column ion-datetime
+ {
+  display: block;
+  width: 100%;
+}
+
+.mtp10{
+  margin-top: 10px;
+}
+
+.botonDate  {
+ 
+  background: white !important;
+  border: 1px solid #c4c4c4;
+
+  --background: white;
+  --border-width: 1px;
+  --border-style: solid;
+  --border-color: #c4c4c4;
+  --border-radius: 4px
+ 
+}
+
+ion-datetime-button::part(native) {
+  background-color: white;
+  border: 1px solid #c4c4c4;
+  // border-radius: 4px; /* Opcional: para redondear los bordes */
+  // padding: 10px; /* Opcional: para añadir padding interno */
+}
+
+.checkBox{
+    border: 1px solid #d9d9d9;
+    border-radius: 20px;
+}

@@ -1,0 +1,20 @@
+.cedis-selector-button {
+  --border-radius: 8px;
+  --padding-start: 8px;
+  --padding-end: 8px;
+  --color: #bb2223;
+  --min-height: 44px;
+  --min-width: 44px;
+  margin: 0;
+  position: relative;
+  transition: all 0.2s ease;
+
+  ion-icon {
+    font-size: 28px;
+  }
+
+  &:hover {
+    --color: #bb2223;
+    opacity: 0.9;
+  }
+}

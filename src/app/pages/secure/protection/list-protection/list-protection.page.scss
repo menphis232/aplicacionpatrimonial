@@ -1,0 +1,125 @@
+.content-container {
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.search-container {
+  margin-bottom: 16px;
+
+  .custom-searchbar {
+    --border-radius: 12px;
+    --background: var(--ion-color-light);
+    --box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.vulnerability-card {
+  background: var(--ion-color-light);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: transform 0.3s ease;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-4px);
+  }
+
+  .card-header {
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--ion-color-light);
+
+    .header-info {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+
+      .card-icon {
+        font-size: 24px;
+        color: var(--ion-color-primary);
+      }
+
+      .header-text {
+        h2 {
+          margin: 0;
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--ion-color-dark);
+        }
+
+        .date {
+          margin: 4px 0 0;
+          font-size: 13px;
+          color: var(--ion-color-medium);
+        }
+      }
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+  }
+
+  .card-content {
+    padding: 16px;
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: var(--ion-color-medium);
+
+      ion-icon {
+        font-size: 18px;
+        color: var(--ion-color-primary);
+      }
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  &.skeleton {
+    pointer-events: none;
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--ion-color-medium);
+
+  ion-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+  }
+}
+
+.fab-button {
+  margin: 16px;
+}

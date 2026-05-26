@@ -1,0 +1,40 @@
+# RUTAS EXACTAS DEL PROYECTO banking_JEANLOGISTICS (donde se hicieron cambios)
+# Carpeta raíz del proyecto:
+# /Users/menphis/Library/Mobile Documents/com~apple~CloudDocs/Desktop/Escritorio - MacBook Pro de Menphis/carpeta sin título/banking_JEANLOGISTICS
+
+## Barritas / selector CEDIS (diseño que pediste):
+src/app/components/cedis-header-selector/cedis-header-selector.component.html
+src/app/components/cedis-header-selector/cedis-header-selector.component.scss
+
+## Interceptor (token Authorization):
+src/app/auth.interceptor.ts
+
+## App module (donde se registra el interceptor):
+src/app/app.module.ts
+
+## Módulos donde se QUITÓ el interceptor duplicado:
+src/app/pages/secure/secure.module.ts
+src/app/pages/secure/vulnerability/add-vulnerability/add-vulnerability.module.ts
+src/app/pages/secure/protection/add-protection/add-protection.module.ts
+
+## Login y token:
+src/app/pages/public/signin/signin.page.html
+src/app/pages/public/signin/signin.page.ts
+src/app/pages/public/signin/signin.module.ts  (se quitó HttpClientModule)
+
+## Home (header con barritas y perfil):
+src/app/pages/secure/home/home.page.html
+src/app/pages/secure/home/home.page.ts
+
+## DataService (URL API sin doble barra):
+src/app/services/data/data.service.ts
+
+## Rutas (sin AuthGuard extra):
+src/app/app-routing.module.ts
+
+---
+Para abrir el proyecto en Cursor/VS Code desde terminal:
+cd "/Users/menphis/Library/Mobile Documents/com~apple~CloudDocs/Desktop/Escritorio - MacBook Pro de Menphis/carpeta sin título/banking_JEANLOGISTICS"
+
+Para levantar la app:
+ionic serve
