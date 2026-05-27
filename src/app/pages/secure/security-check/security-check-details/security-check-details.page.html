@@ -1,0 +1,205 @@
+<ion-content [fullscreen]="true">
+  <ion-header collapse="fade" [translucent]="true">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-back-button text="Volver" defaultHref="/security-check"></ion-back-button>
+      </ion-buttons>
+      <ion-title>Detalle del Recorrido</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="scd-wrapper" *ngIf="securityCheck">
+
+    <!-- Header rojo -->
+    <div class="scd-header">
+      <div class="scd-header-badge">
+        <ion-icon name="business-outline"></ion-icon>
+        <span>{{ securityCheck.farm?.name | uppercase }}</span>
+      </div>
+      <div class="scd-header-check">
+        <ion-icon name="checkmark-circle"></ion-icon>
+      </div>
+      <div class="scd-header-title">Recorrido de<br/>Seguridad #{{ securityCheck.id }}</div>
+      <div class="scd-header-date">
+        <ion-icon name="calendar-outline"></ion-icon>
+        {{ securityCheck.catch_at | date:'dd MMM yyyy, HH:mm':'':'es' }}
+      </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="scd-stats">
+      <div class="scd-stat">
+        <ion-icon name="scan-outline" class="scd-stat-icon stat-red"></ion-icon>
+        <div class="scd-stat-val">{{ securityCheck.safety_tour_details?.length || 0 }}</div>
+        <div class="scd-stat-lbl">ÁREAS</div>
+      </div>
+      <div class="scd-stat">
+        <ion-icon name="time-outline" class="scd-stat-icon stat-dark"></ion-icon>
+        <div class="scd-stat-val stat-red-text">{{ formatDuration(securityCheck.duration) }}</div>
+        <div class="scd-stat-lbl">DURACIÓN</div>
+      </div>
+      <div class="scd-stat">
+        <ion-icon name="warning-outline" class="scd-stat-icon stat-yellow"></ion-icon>
+        <div class="scd-stat-val">{{ anomalyCount }}</div>
+        <div class="scd-stat-lbl">ANOMALÍAS</div>
+      </div>
+      <div class="scd-stat">
+        <ion-icon name="camera-outline" class="scd-stat-icon stat-dark"></ion-icon>
+        <div class="scd-stat-val">{{ totalFiles }}</div>
+        <div class="scd-stat-lbl">EVIDENCIAS</div>
+      </div>
+    </div>
+
+    <!-- Info general -->
+    <div class="scd-card">
+      <div class="scd-card-title">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        Información General
+      </div>
+      <div class="scd-info-row">
+        <ion-icon name="person-outline"></ion-icon>
+        <div>
+          <span class="scd-info-label">Responsable</span>
+          <span class="scd-info-value">{{ securityCheck.created_by_user?.name }}</span>
+        </div>
+      </div>
+      <div class="scd-info-row">
+        <ion-icon name="shield-outline"></ion-icon>
+        <div>
+          <span class="scd-info-label">Guardia de Seguridad</span>
+          <span class="scd-info-value">{{ securityCheck.security_guard?.first_name }} {{ securityCheck.security_guard?.last_name }}</span>
+        </div>
+      </div>
+      <div class="scd-info-row" *ngIf="securityCheck.photo">
+        <ion-icon name="image-outline"></ion-icon>
+        <div class="scd-guard-photo-wrap">
+          <span class="scd-info-label">Foto del Guardia</span>
+          <img class="scd-guard-photo" [src]="rutaImagen + securityCheck.photo.name" (click)="showFullscreenImage(securityCheck.photo)" />
+        </div>
+      </div>
+      <div class="scd-info-row">
+        <ion-icon name="time-outline"></ion-icon>
+        <div>
+          <span class="scd-info-label">Inicio → Fin</span>
+          <span class="scd-info-value">{{ securityCheck.catch_at | date:'HH:mm':'':'es' }} → {{ securityCheck.finished_at | date:'HH:mm':'':'es' }}</span>
+        </div>
+      </div>
+      <div class="scd-info-row">
+        <ion-icon name="location-outline"></ion-icon>
+        <div>
+          <span class="scd-info-label">Coordenadas</span>
+          <span class="scd-info-value">{{ securityCheck.lat }}, {{ securityCheck.long }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de áreas -->
+    <div class="scd-card" *ngFor="let detail of securityCheck.safety_tour_details; let i = index">
+      <div class="scd-area-header">
+        <div class="scd-area-number">{{ i + 1 }}</div>
+        <div class="scd-area-name">{{ detail.area?.name }}</div>
+        <ion-badge [color]="detail.is_controlled ? 'tertiary' : 'medium'" class="scd-area-badge">
+          {{ detail.is_controlled ? 'Controlada' : 'No controlada' }}
+        </ion-badge>
+      </div>
+
+      <div class="scd-area-meta">
+        <div class="scd-area-meta-item">
+          <ion-icon name="time-outline"></ion-icon>
+          {{ detail.catch_at | date:'HH:mm':'':'es' }}
+        </div>
+        <div class="scd-area-meta-item">
+          <ion-icon name="code-outline"></ion-icon>
+          {{ detail.area?.code }}
+        </div>
+        <div class="scd-area-meta-item" *ngIf="detail.area?.area_meters && detail.area?.area_meters !== '0.00'">
+          <ion-icon name="resize-outline"></ion-icon>
+          {{ detail.area?.area_meters }} m²
+        </div>
+      </div>
+
+      <!-- Observaciones -->
+      <div class="scd-area-obs" *ngIf="detail.observations">
+        <div class="scd-area-obs-label">
+          <ion-icon name="chatbubble-outline"></ion-icon>
+          Observaciones
+        </div>
+        <div class="scd-area-obs-text">{{ detail.observations }}</div>
+      </div>
+
+      <!-- Anomalía -->
+      <div class="scd-anomaly" *ngIf="detail.has_anomaly">
+        <div class="scd-anomaly-header">
+          <ion-icon name="warning"></ion-icon>
+          Anomalía Detectada
+        </div>
+        <div class="scd-anomaly-desc" *ngIf="detail.anomaly_description">{{ detail.anomaly_description }}</div>
+      </div>
+
+      <div class="scd-no-anomaly" *ngIf="!detail.has_anomaly">
+        <ion-icon name="checkmark-circle"></ion-icon>
+        Sin anomalías
+      </div>
+
+      <!-- Checklist (quesses) -->
+      <div class="scd-checklist" *ngIf="detail.quesses?.length">
+        <div class="scd-checklist-title">
+          <ion-icon name="list-outline"></ion-icon>
+          Checklist de Seguridad
+        </div>
+        <div class="scd-checklist-list">
+          <div class="scd-checklist-item" *ngFor="let q of detail.quesses">
+            <div class="scd-checklist-icon"
+              [ngClass]="{
+                'check-yes': q.answer === 1 || q.answer === true,
+                'check-no': q.answer === 0 || q.answer === false,
+                'check-na': q.answer === null
+              }">
+              <ion-icon *ngIf="q.answer === 1 || q.answer === true" name="checkmark-circle"></ion-icon>
+              <ion-icon *ngIf="q.answer === 0 || q.answer === false" name="close-circle"></ion-icon>
+              <ion-icon *ngIf="q.answer === null" name="remove-circle"></ion-icon>
+            </div>
+            <div class="scd-checklist-text">
+              <span class="scd-checklist-question">{{ q.question?.description }}</span>
+              <span class="scd-checklist-answer"
+                [ngClass]="{
+                  'answer-yes': q.answer === 1 || q.answer === true,
+                  'answer-no': q.answer === 0 || q.answer === false,
+                  'answer-na': q.answer === null
+                }">
+                {{ getAnswerLabel(q.answer) }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Evidencias del área -->
+      <div class="scd-area-files" *ngIf="detail.files?.length">
+        <div class="scd-area-files-title">
+          <ion-icon name="images-outline"></ion-icon>
+          Evidencias ({{ detail.files.length }})
+        </div>
+        <div class="scd-area-files-grid">
+          <div class="scd-area-file-thumb" *ngFor="let file of detail.files" (click)="showFullscreenImage(file)">
+            <img [src]="isImage(file) ? rutaImagen + file.name : 'assets/images/logos/document.png'" [alt]="file.original_name" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Evidencias generales -->
+    <div class="scd-card" *ngIf="securityCheck.files?.length">
+      <div class="scd-card-title">
+        <ion-icon name="images-outline"></ion-icon>
+        Evidencia Fotográfica General
+      </div>
+      <div class="scd-area-files-grid">
+        <div class="scd-area-file-thumb" *ngFor="let file of securityCheck.files" (click)="showFullscreenImage(file)">
+          <img [src]="isImage(file) ? rutaImagen + file.name : 'assets/images/logos/document.png'" [alt]="file.original_name" loading="lazy" />
+        </div>
+      </div>
+    </div>
+
+  </div>
+</ion-content>

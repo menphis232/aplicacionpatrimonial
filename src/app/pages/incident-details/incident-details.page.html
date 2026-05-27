@@ -1,0 +1,155 @@
+<ion-content>
+  <ion-header collapse="fade" [translucent]="true">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-back-button text="Volver" defaultHref="/incident"></ion-back-button>
+      </ion-buttons>
+      <ion-title>Detalle del Incidente</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="content-container" *ngIf="incident">
+    <!-- Header Section -->
+    <div class="detail-header animate__animated animate__fadeIn">
+      <div class="header-content">
+        <div class="header-top">
+          <h1>{{ incident.farm?.name }}</h1>
+          <ion-badge color="primary">
+            Activo
+          </ion-badge>
+        </div>
+        <div class="meta-info">
+          <span class="date">
+            <ion-icon name="calendar-outline"></ion-icon>
+            {{ incident.event_date | date:'dd MMM, yyyy':'':'es' }}
+          </span>
+          <span class="folio">
+            <ion-icon name="document-text-outline"></ion-icon>
+            {{ incident.folio }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Información Principal -->
+    <div class="info-section animate__animated animate__fadeInUp">
+      <h2 class="section-title">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        Información General
+      </h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Responsable</label>
+          <div class="value-container">
+            <ion-icon name="person-outline"></ion-icon>
+            <span>{{ incident.user.name }}</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <label>Dirección</label>
+          <div class="value-container">
+            <ion-icon name="location-outline"></ion-icon>
+            <span>{{ incident.farm?.address || 'No disponible' }}</span>
+          </div>
+        </div>
+
+
+        <div class="info-item">
+          <label>Tipo de Granja</label>
+          <div class="value-container">
+            <ion-icon name="home-outline"></ion-icon>
+            <span>{{ incident.farm_type?.description || 'No disponible' }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <label>Área</label>
+          <div class="value-container">
+            <ion-icon name="business-outline"></ion-icon>
+            <span>{{ incident.department?.description || 'No disponible' }}</span>
+          </div>
+        </div>
+
+        <!-- Campo condicional para descripción del área cuando es "Otros" -->
+        <div class="info-item" *ngIf="incident.department_description">
+          <label>Descripción del Área</label>
+          <div class="value-container">
+            <ion-icon name="text-outline"></ion-icon>
+            <span>{{ incident.department_description }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <label>Tipo de Incidencia</label>
+          <div class="value-container">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            <span>{{ incident.incidence_type?.description || 'No disponible' }}</span>
+          </div>
+        </div>
+
+        <!-- Campo condicional para descripción del tipo de incidencia cuando es "Otros" -->
+        <div class="info-item" *ngIf="incident.incidence_type_description">
+          <label>Descripción del Tipo de Incidencia</label>
+          <div class="value-container">
+            <ion-icon name="text-outline"></ion-icon>
+            <span>{{ incident.incidence_type_description }}</span>
+          </div>
+        </div>
+
+        <div class="info-item" *ngIf="incident.folio_incidence">
+          <label>Folio de Incidencia</label>
+          <div class="value-container">
+            <ion-icon name="bookmark-outline"></ion-icon>
+            <span>{{ incident.folio_incidence }}</span>
+          </div>
+        </div>
+        <div class="info-item" *ngIf="incident.observations">
+          <label>Observaciones</label>
+          <div class="value-container">
+            <ion-icon name="document-text-outline"></ion-icon>
+            <span>{{ incident.observations }}</span>
+          </div>
+        </div>
+        
+        <div class="info-item" *ngIf="incident.lost_money">
+          <label>Dinero perdido</label>
+          <div class="value-container">
+            <ion-icon name="cash-outline"></ion-icon>
+            <span>${{ incident.lost_money | number:'1.2-2' }}</span>
+          </div>
+        </div>
+        
+        <div class="info-item">
+          <label>Fecha de Creación</label>
+          <div class="value-container">
+            <ion-icon name="create-outline"></ion-icon>
+            <span>{{ incident.created_at | date:'dd MMM, yyyy':'':'es' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Evidencias -->
+    <div class="evidence-section animate__animated animate__fadeInUp" 
+         *ngIf="incident.files?.length > 0">
+      <h2 class="section-title">
+        <ion-icon name="images-outline"></ion-icon>
+        Evidencia Fotográfica
+      </h2>
+      <div class="evidence-grid">
+        <div class="evidence-card" *ngFor="let foto of incident.files">
+          <div class="image-container" (click)="showFullscreenImage(foto)">
+            <img [src]="foto.extension !== 'jpg' && foto.extension !== 'png' && foto.extension !== 'jpeg' ? 
+                       'assets/logos/logo.png' : rutaImagen + foto.name" 
+                 [alt]="foto.original_name"
+                 (error)="onImageError($event, foto)"
+                 loading="lazy">
+          </div>
+          <div class="evidence-info">
+            <p>{{ foto.pivot?.comment || 'Sin comentario' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

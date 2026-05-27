@@ -1,0 +1,170 @@
+<ion-content [fullscreen]="true">
+  <ion-header collapse="fade" [translucent]="true">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-back-button
+          text="Volver"
+          defaultHref="/home"
+          (click)="onBackPressed($event)"
+        ></ion-back-button>
+      </ion-buttons>
+      <ion-title>Recorridos de seguridad</ion-title>
+      <ion-buttons slot="end">
+        <app-cedis-header-selector 
+          (selectorClicked)="openFarmSelector()">
+        </app-cedis-header-selector>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="content-container">
+    <!-- Tabs -->
+    <ion-segment [(ngModel)]="selectedTab" class="custom-segment">
+      <ion-segment-button value="completed">
+        <ion-label>Completados</ion-label>
+        <ion-badge *ngIf="safetyTours?.length > 0" color="primary">{{safetyTours.length}}</ion-badge>
+      </ion-segment-button>
+      <ion-segment-button value="pending">
+        <ion-label>Pendientes</ion-label>
+        <ion-badge *ngIf="pendingToursCount > 0" color="warning">{{pendingToursCount}}</ion-badge>
+      </ion-segment-button>
+    </ion-segment>
+
+    <!-- Search Bar -->
+    <div class="search-container animate__animated animate__fadeIn">
+      <ion-searchbar 
+        placeholder="Buscar recorrido..." 
+        animated="true"
+        class="custom-searchbar">
+      </ion-searchbar>
+    </div>
+
+    <!-- Skeletons -->
+    <ng-container *ngIf="!content_loaded">
+      <div class="cards-grid">
+        <div class="vulnerability-card skeleton" *ngFor="let i of [].constructor(6)">
+          <div class="card-header">
+            <ion-skeleton-text animated style="width: 40%"></ion-skeleton-text>
+            <ion-skeleton-text animated style="width: 20%"></ion-skeleton-text>
+          </div>
+          <div class="card-content">
+            <ion-skeleton-text animated style="width: 60%"></ion-skeleton-text>
+            <ion-skeleton-text animated style="width: 80%"></ion-skeleton-text>
+            <ion-skeleton-text animated style="width: 40%"></ion-skeleton-text>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Content -->
+    <ng-container *ngIf="content_loaded">
+      
+      <!-- Tab Completados -->
+      <div class="cards-grid animate__animated animate__fadeIn" *ngIf="selectedTab === 'completed'">
+        <div class="vulnerability-card" *ngFor="let tour of safetyTours" [routerLink]="['../security-check-details', tour.id]">
+          <div class="card-header">
+            <div class="header-info">
+              <ion-icon name="shield-checkmark-outline" class="card-icon"></ion-icon>
+              <div class="header-text">
+                <h2>{{ tour.farm.name }}</h2>
+                <p class="date">{{ tour.created_at | date:'dd MMM, yyyy':'':'es' }}</p>
+              </div>
+            </div>
+            <ion-badge class="status-badge" [color]="tour.progress === 100 ? 'success' : 'primary'">{{ tour.progress }}%</ion-badge>
+          </div>
+          
+          <div class="card-content">
+            <div class="info-row">
+              <ion-icon name="person-outline"></ion-icon>
+              <span>{{ tour.created_by_user.name }}</span>
+            </div>
+            <div class="info-row">
+              <ion-icon name="business-outline"></ion-icon>
+              <span>{{ tour.safety_tour_details[0].area.name }}</span>
+            </div>
+            <div class="info-row">
+              <ion-icon name="location-outline"></ion-icon>
+              <span>{{ tour.safety_tour_details[0].area.description }}</span>
+            </div>
+          </div>
+        </div>
+
+        <ion-infinite-scroll
+          threshold="150px"
+          [disabled]="completedInfiniteDisabled || completedLoadingMore || safetyTours?.length === 0"
+          (ionInfinite)="loadMoreCompletedTours($event)"
+        >
+          <ion-infinite-scroll-content
+            loadingSpinner="crescent"
+            loadingText="Cargando más recorridos..."
+          >
+          </ion-infinite-scroll-content>
+        </ion-infinite-scroll>
+      </div>
+
+      <!-- Tab Pendientes -->
+      <div class="cards-grid animate__animated animate__fadeIn" *ngIf="selectedTab === 'pending'">
+        <div class="pending-tour-card" *ngFor="let tour of pendingTours">
+          <div class="card-header">
+            <div class="header-info">
+              <ion-icon name="time-outline" class="card-icon pending-icon"></ion-icon>
+              <div class="header-text">
+                <h2>{{ tour.farm_name }}</h2>
+                <p class="date">{{ tour.created_at | date:'dd MMM, yyyy HH:mm':'':'es' }}</p>
+              </div>
+            </div>
+            <ion-badge class="status-badge" color="warning">{{ tour.progress_percentage }}%</ion-badge>
+          </div>
+          
+          <div class="card-content">
+            <div class="info-row">
+              <ion-icon name="person-outline"></ion-icon>
+              <span>{{ tour.security_guard_name }}</span>
+            </div>
+            <div class="info-row">
+              <ion-icon name="layers-outline"></ion-icon>
+              <span>{{ tour.areas_scanned }} áreas escaneadas</span>
+            </div>
+            <div class="info-row">
+              <ion-icon name="refresh-outline"></ion-icon>
+              <span>Última actualización: {{ tour.last_updated | date:'dd MMM HH:mm':'':'es' }}</span>
+            </div>
+          </div>
+          
+          <div class="card-actions">
+            <ion-button fill="clear" size="small" (click)="resumePendingTour(tour)">
+              <ion-icon name="play-outline" slot="start"></ion-icon>
+              Continuar
+            </ion-button>
+            <ion-button fill="clear" size="small" color="danger" (click)="deletePendingTour(tour)">
+              <ion-icon name="trash-outline" slot="start"></ion-icon>
+              Eliminar
+            </ion-button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State - Completados -->
+      <div class="empty-state" *ngIf="selectedTab === 'completed' && safetyTours?.length === 0">
+        <ion-icon name="document-text-outline"></ion-icon>
+        <h3>Sin recorridos completados</h3>
+        <p>No se encontraron recorridos de seguridad completados</p>
+      </div>
+      
+      <!-- Empty State - Pendientes -->
+      <div class="empty-state" *ngIf="selectedTab === 'pending' && pendingTours?.length === 0">
+        <ion-icon name="hourglass-outline"></ion-icon>
+        <h3>Sin recorridos pendientes</h3>
+        <p>No hay recorridos pendientes por sincronizar</p>
+      </div>
+      
+    </ng-container>
+  </div>
+
+  <!-- FAB Button -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed" class="fab-button">
+    <ion-fab-button (click)="selectAction()" style="--background: #bb2223">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

@@ -1,7 +1,8 @@
 import { Component, EventEmitter, forwardRef, Input, OnInit, Output } from '@angular/core';
 import { AbstractControl, ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
-import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Capacitor } from '@capacitor/core';
+import { Camera, CameraResultType, CameraSource, Photo } from '@capacitor/camera';
+import { Filesystem, Directory, WriteFileResult } from '@capacitor/filesystem';
 import { LoadingController, Platform, ActionSheetController } from '@ionic/angular';
 import { DataService } from 'src/app/services/data/data.service';
 import { environment } from 'src/environments/environment';
@@ -90,40 +91,43 @@ export class TakePhotoComponent implements OnInit, ControlValueAccessor {
   }
 
   async takePhoto(source: any) {
-    const image = await Camera.getPhoto({
-      quality: 50,
-      resultType: CameraResultType.Uri,
-      source: source,
-      correctOrientation: true,
-    });
-
-    const loading = await this.loadingCtrl.create({
-      message: 'Cargando evidencia en el servidor, por favor espere',
-      spinner: 'dots',
-    });
-
-    await loading.present();
-
     try {
-      const fileName = this.createFileName();
-      const savedFile = await this.saveImage(image, fileName);
+      console.log('INICIANDO TOMA DE FOTO CON SOURCE:', source);
+      const image = await Camera.getPhoto({
+        quality: 60,
+        width: 1024,
+        allowEditing: false,
+        resultType: CameraResultType.Uri,
+        source: source,
+        correctOrientation: true,
+      });
+      console.log('FOTO CAPTURADA (image object pwa):', image);
 
-      if (savedFile) {
-        const filePath = savedFile.uri;
-        const fileData = await Filesystem.readFile({
-          path: filePath,
-        });
+      const loading = await this.loadingCtrl.create({
+        message: 'Cargando evidencia en el servidor, por favor espere',
+        spinner: 'dots',
+      });
 
-        const base64Data = fileData.data;
-        const blob = this.b64toBlob(base64Data, 'image/jpeg');
-        const file = new File([blob], fileName, { type: 'image/jpeg' });
+      await loading.present();
 
-        await this.uploadFile(file);
+      try {
+        const fileName = this.createFileName();
+        const file = await this.buildFileForUpload(image, fileName);
+        console.log('ARCHIVO PROCESADO (file/blob listo para FormData):', file);
+
+        if (file && file.size > 0) {
+          console.log(`Subiendo archivo de ${file.size} bytes. Tipo: ${file.type || 'desconocido'}`);
+          await this.uploadFile(file);
+        } else {
+          console.error('ABORTANDO SUBIDA: La imagen generada está vacía (size 0 o nula). file=', file);
+        }
+      } catch (innerError) {
+        console.error('Error al preparar o subir archivo:', innerError);
+      } finally {
+        await loading.dismiss();
       }
-    } catch (error) {
-      console.error('Error al tomar foto:', error);
-    } finally {
-      await loading.dismiss();
+    } catch (cameraError) {
+      console.error('ERROR AL ABRIR CÁMARA O TOMAR FOTO:', cameraError);
     }
   }
 
@@ -132,6 +136,108 @@ export class TakePhotoComponent implements OnInit, ControlValueAccessor {
       n = d.getTime(),
       newFileName = n + '.jpg';
     return newFileName;
+  }
+
+  /**
+   * PWA / web: evita Filesystem (IndexedDB) y obtiene el binario con fetch(webPath).
+   * Nativo: escribe y lee con el mismo path + Directory.Data (readFile debe usar directory, no solo uri).
+   */
+  private async compressImageWeb(blob: Blob, maxWidth: number, quality: number): Promise<Blob> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob(
+            (compressedBlob) => {
+              if (compressedBlob) {
+                resolve(compressedBlob);
+              } else {
+                resolve(blob);
+              }
+            },
+            'image/jpeg',
+            quality
+          );
+        } else {
+          resolve(blob);
+        }
+      };
+      img.onerror = (e) => reject(e);
+      img.src = URL.createObjectURL(blob);
+    });
+  }
+
+  private async buildFileForUpload(
+    image: Photo,
+    fileName: string
+  ): Promise<File | null> {
+    if (Capacitor.getPlatform() === 'web') {
+      try {
+        const webPath = image.webPath;
+        if (!webPath) return null;
+
+        const response = await fetch(webPath);
+        let blob: any = await response.blob();
+        
+        if (!blob || blob.size === 0) return null;
+
+        // Comprimir imagen usando Canvas para evitar Payload vacíos y rechazo del PHP backend (límite 2MB)
+        if (blob.size > 1024 * 1024) { // Si pesa más de 1MB, comprimir a 1024px
+          blob = await this.compressImageWeb(blob, 1024, 0.7);
+        }
+
+        // Crear una instancia real de File (Bypassing iOS proxy issues)
+        const finalFile = new File([blob], fileName, { type: blob.type || 'image/jpeg' });
+        
+        return finalFile;
+      } catch (err) {
+        console.error('Error procesando el blob en PWA:', err);
+        return null;
+      }
+    }
+
+    const savedFile = await this.saveImage(image, fileName);
+    if (!savedFile) {
+      return null;
+    }
+    return this.fileFromSavedImage(fileName, savedFile);
+  }
+
+  private async fileFromSavedImage(
+    fileName: string,
+    _saved: WriteFileResult
+  ): Promise<File> {
+    const fileData = await Filesystem.readFile({
+      path: fileName,
+      directory: Directory.Data,
+    });
+
+    const raw = fileData.data;
+    if (raw instanceof Blob) {
+      return new File([raw], fileName, { type: raw.type || 'image/jpeg' });
+    }
+
+    const base64Data = raw as string;
+    if (!base64Data || !String(base64Data).trim()) {
+      throw new Error('Lectura de imagen vacía');
+    }
+
+    const blob = this.b64toBlob(base64Data, 'image/jpeg');
+    return new File([blob], fileName, { type: 'image/jpeg' });
   }
 
   private async saveImage(photo, fileName) {
@@ -197,6 +303,7 @@ export class TakePhotoComponent implements OnInit, ControlValueAccessor {
 
     const formData = new FormData();
     formData.append("file", file);
+    console.log('ENVIANDO FORMDATA AL BACKEND. File name:', file.name, 'Size:', file.size);
 
     try {
       const response = await this.fileProvider.uploadWithProgress(formData).toPromise();

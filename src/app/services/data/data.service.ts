@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
@@ -36,9 +36,22 @@ export class DataService {
   incidentsSave(params): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/incidences`,params);
   }
-  securityGuards(farmId?: number): Observable<any> {
-    const farm_id = farmId || 2; // Usar farm_id dinámico o 2 como fallback
-    return this.http.get<any>(`${this.apiUrl}/security_guards?with=turn&per_page=9&sortedBy=desc&orderBy=id&farm_id=${farm_id}`);
+  securityGuards(farmId?: number, page: number = 1, perPage: number = 20, search: string = ''): Observable<any> {
+    const farm_id = farmId != null && farmId !== undefined ? Number(farmId) : 2;
+    let params = new HttpParams()
+      .set('with', 'turn;farm')
+      .set('per_page', String(perPage))
+      .set('page', String(page))
+      .set('sortedBy', 'desc')
+      .set('orderBy', 'id')
+      .set('farm_id', String(farm_id));
+
+    if (search && search.trim() !== '') {
+      // Usar el patrón estándar de búsqueda en este backend
+      params = params.set('search', search.trim());
+    }
+
+    return this.http.get<any>(`${this.apiUrl}/security_guards`, { params });
   }
   uploadWithProgress(file): Observable<any> {
   
@@ -82,10 +95,32 @@ export class DataService {
     return this.http.get<any>(`${this.apiUrl}/protection_evaluations/${id}?with=farm`);
   }
   addSecurityCheck(params): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/safety_tours`,params);
+    return this.http.post<any>(`${this.apiUrl}/safety_tours`, params);
   }
-  listSafetyTour(): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/safety_tours?with=farm;created_by_user;safety_tour_details.area;safety_tour_details.files;files&orderBy=id&sortedBy=desc`);
+  listSafetyTour(
+    page: number = 1,
+    perPage: number = 20,
+    farmId?: number,
+    farmTypeId?: number
+  ): Observable<any> {
+    // Evita traer `files` y `safety_tour_details.files` en el listado:
+    // eso carga muchísimos binarios/relaciones y puede disparar "Allowed memory size exhausted".
+    // En el listado solo necesitamos farm, created_by_user y el área (para render de la card).
+    let params = new HttpParams()
+      .set('with', 'farm;created_by_user;safety_tour_details.area')
+      .set('orderBy', 'id')
+      .set('sortedBy', 'desc')
+      .set('per_page', String(perPage))
+      .set('page', String(page));
+
+    if (farmId != null) {
+      params = params.set('farm_id', String(farmId));
+    }
+    if (farmTypeId != null) {
+      params = params.set('farm_type_id', String(farmTypeId));
+    }
+
+    return this.http.get<any>(`${this.apiUrl}/safety_tours`, { params });
   }
 
   getIncident(id): Observable<any> {
@@ -95,7 +130,7 @@ export class DataService {
     return this.http.get<any>(`${this.apiUrl}/vulnerability_evaluations/${id}?with=farm;responsible;farm_type;building;location_image;files&orderBy=id&sortedBy=desc`);
   }
   getSecurityCheckById(id): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/safety_tours/${id}?with=safety_tour_details.quesses;photo;security_guard`);
+    return this.http.get<any>(`${this.apiUrl}/safety_tours/${id}?with=farm;created_by_user;safety_tour_details.area;safety_tour_details.files;safety_tour_details.quesses.question;photo;security_guard;files`);
   }
 
   getSafetyTourQuestions(): Observable<any> {

@@ -1,0 +1,129 @@
+<ion-header collapse="fade" [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button text="Volver" defaultHref="/incident"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Agregar incidente</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <form [formGroup]="form" class="px-4">
+    <mat-form-field appearance="fill" class="mb-4 w-full">
+      <mat-label>Planta</mat-label>
+      <mat-select formControlName="farm_type_id" (selectionChange)="onPlantaChange($event)">
+        <mat-option *ngFor="let option of typeFarm" [value]="option.id">{{ option.description }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="fill" class="mb-4 w-full">
+      <mat-label>CEDIS</mat-label>
+      <mat-select formControlName="farm_id" [disabled]="!filteredFarms || filteredFarms.length === 0">
+        <mat-option *ngFor="let option of filteredFarms" [value]="option">{{ option.name }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+  
+
+
+    <mat-form-field appearance="fill" class="mb-4 w-full">
+      <mat-label>Área</mat-label>
+      <mat-select formControlName="department_id">
+        <mat-option *ngFor="let option of departments" [value]="option.id">{{ option.description }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Campo condicional para descripción del área -->
+    <mat-form-field *ngIf="showDepartmentDescription" appearance="fill" class="mb-4 w-full">
+      <mat-label>Especifique el área</mat-label>
+      <input matInput formControlName="department_description" type="text" placeholder="Describa el área">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="mb-4 w-full">
+      <mat-label>Fecha del Evento</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="event_date">
+      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="mb-4 w-full">
+      <mat-label>Lugar del Evento</mat-label>
+      <input matInput formControlName="event_place" type="text" placeholder="Ingrese el lugar donde ocurrió el evento">
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="mb-4 w-full">
+      <mat-label>Tipo de Incidencia</mat-label>
+      <mat-select formControlName="incidence_type_id">
+        <mat-option *ngFor="let option of typeIncident" [value]="option.id">{{ option.description }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Campo condicional para descripción del tipo de incidente -->
+    <mat-form-field *ngIf="showIncidentTypeDescription" appearance="fill" class="mb-4 w-full">
+      <mat-label>Especifique el tipo de incidencia</mat-label>
+      <input matInput formControlName="incidence_type_description" type="text" placeholder="Describa el tipo de incidencia">
+    </mat-form-field>
+
+
+    <!-- Campo para registrar el dinero perdido en el incidente -->
+    <!-- Este campo permite ingresar el monto económico que se perdió debido al incidente -->
+    <!--  -->
+    <mat-form-field appearance="fill" class="mb-4 w-full">
+      <mat-label>Dinero Perdido</mat-label>
+      <input matInput formControlName="lost_money" type="number" class="custom-input">
+    </mat-form-field>
+  
+
+    <!-- Campo para registrar la cantidad de productos/materiales afectados -->
+    <!-- Este campo permite especificar cuántas unidades o elementos se vieron afectados por el incidente -->
+    <!--
+    <mat-form-field appearance="fill" class="mb-4 w-full">
+      <mat-label>Cantidad</mat-label>
+      <input matInput formControlName="quantity" type="number" class="custom-input">
+    </mat-form-field>
+    -->
+
+    <!-- Campo para seleccionar la unidad de medición de la cantidad -->
+    <!-- Este campo permite especificar la unidad de medida (kg, litros, piezas, etc.) para la cantidad registrada -->
+    <!--
+    <mat-form-field appearance="fill" class="mb-4 w-full">
+      <mat-label>Medición</mat-label>
+      <mat-select formControlName="measurement_id">
+        <mat-option *ngFor="let option of measurements" [value]="option.id">{{ option.description }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    -->
+
+    <mat-form-field appearance="fill" class="mb-4 w-full">
+      <mat-label>Observaciones</mat-label>
+      <input matInput formControlName="observations" type="text" placeholder="">
+    </mat-form-field>
+
+
+
+    <!-- Archivos / Fotografías -->
+    <div formArrayName="files" class="mb-4">
+      <div *ngFor="let file of files.controls; let i = index" [formGroupName]="i" class="border p-4 flex flex-col space-y-2">
+        <div class="w-full">
+          <take-photo formControlName="file_id"></take-photo>
+        </div>
+        <mat-form-field appearance="fill" class="w-full">
+          <mat-label>Comentario</mat-label>
+          <input matInput formControlName="comment" type="text" placeholder="Comentario" class="custom-input">
+        </mat-form-field>
+        <button mat-icon-button color="warn" (click)="removeFile(i)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+      <button mat-icon-button color="primary" class="flex items-center" (click)="addFile()">
+        <mat-icon>add</mat-icon>
+  
+      </button>
+    </div>
+
+  </form>
+  <div class="w-full px-4 pb-4">
+    <button mat-stroked-button color="primary" class="w-full" (click)="save()" style="background-color: #bb2223; color: white;">
+      Guardar
+    </button>
+  </div>
+</ion-content>

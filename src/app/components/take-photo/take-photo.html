@@ -1,0 +1,49 @@
+<div class="photo-container">
+  <div style="display: flex; flex-direction: column; gap: 5px">
+    <span class="title" *ngIf="images.length == 0">{{name}} </span>
+    <div class="list-images" *ngIf="images.length > 0">
+      <div >
+      
+
+        <ion-list>
+          <ion-item *ngFor="let file of images; let i = index">
+            <ion-label>
+              <!-- <h4>  {{file.name }} </h4> -->
+              <img class="preview-image" 
+                   [src]="file.extension !== 'jpg' && file.extension !== 'png' && file.extension !== 'jpeg' ? 'assets/logos/logo.png' : rutaImagen + file.name" 
+                   (error)="onImageError($event, file)"
+                   [alt]="file.original_name || 'Imagen'"
+                   loading="lazy" />
+              <!-- <p>{{ file.comment }}</p> -->
+            </ion-label>
+            <ion-button 
+              *ngIf="isMultiple" 
+              slot="end" 
+              fill="clear" 
+              color="danger" 
+              (click)="deleteFile(i)">
+              <ion-icon name="trash-outline"></ion-icon>
+            </ion-button>
+          </ion-item>
+        </ion-list>
+        <!-- <ion-item>
+          <ion-textarea
+            [(ngModel)]="images[i].comment"
+            (ngModelChange)="onCommentChange()"
+            placeholder="Comentarios?"
+          ></ion-textarea>
+        </ion-item> -->
+      </div>
+    </div>
+  </div>
+  <!-- {{images | json}} -->
+</div>
+
+<ion-row *ngIf="images.length == 0 || isMultiple">
+  <ion-col>
+    <ion-button (click)="presentActionSheet()" fill="clear" expand="block">
+      <ion-icon name="camera-outline" slot="start"></ion-icon>
+      <ion-label>{{ images.length == 0 ? 'Agregar Imagen' : 'Agregar Otra Imagen' }}</ion-label>
+    </ion-button>
+  </ion-col>
+</ion-row>

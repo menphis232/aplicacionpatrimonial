@@ -15,8 +15,11 @@ export class FarmSelectorComponent implements OnInit {
   selectedFarm: Farm | null = null;
   loading = false;
 
-  compareFarmTypes = (o1: FarmType, o2: FarmType): boolean =>
-    o1 && o2 ? o1.id === o2.id : o1 === o2;
+  compareFarmTypes = (o1: FarmType | number | string | null, o2: FarmType | number | string | null): boolean => {
+    const a = this.farmService.coerceFarmTypeId(o1 as any);
+    const b = this.farmService.coerceFarmTypeId(o2 as any);
+    return a != null && b != null && a === b;
+  };
 
   compareFarms = (o1: Farm, o2: Farm): boolean =>
     o1 && o2 ? o1.id === o2.id : o1 === o2;
@@ -45,6 +48,9 @@ export class FarmSelectorComponent implements OnInit {
           this.updateFilteredFarms();
         },
         error: () => {
+          const fallback = this.farmService.loadFromUserStorage();
+          this.farmTypes = fallback.farmTypes;
+          this.farms = fallback.farms;
           this.loading = false;
           this.selectedFarmType = this.farmService.getSelectedFarmType();
           this.selectedFarm = this.farmService.getSelectedFarm();
@@ -52,6 +58,12 @@ export class FarmSelectorComponent implements OnInit {
         }
       });
     } else {
+      // Garantiza paridad con web: selector limitado a plantas/CeDis asignados al usuario.
+      const scoped = this.farmService.loadFromUserStorage();
+      if (scoped.farmTypes.length > 0 && scoped.farms.length > 0) {
+        this.farmTypes = scoped.farmTypes;
+        this.farms = scoped.farms;
+      }
       this.selectedFarmType = this.farmService.getSelectedFarmType();
       this.selectedFarm = this.farmService.getSelectedFarm();
       this.updateFilteredFarms();
@@ -59,8 +71,12 @@ export class FarmSelectorComponent implements OnInit {
   }
 
   onFarmTypeChange(event: any): void {
-    const value = event.detail.value as FarmType | null;
-    this.selectedFarmType = value || null;
+    const raw = event.detail.value as FarmType | number | string | null;
+    const id = this.farmService.coerceFarmTypeId(raw as any);
+    this.selectedFarmType =
+      id != null
+        ? this.farmTypes.find((t) => Number(t.id) === id) ?? { id, description: String(id) }
+        : null;
     this.selectedFarm = null;
     this.updateFilteredFarms();
   }
@@ -71,8 +87,9 @@ export class FarmSelectorComponent implements OnInit {
   }
 
   private updateFilteredFarms(): void {
-    if (this.selectedFarmType) {
-      this.filteredFarms = this.farmService.getFarmsByType(this.selectedFarmType.id);
+    const typeId = this.farmService.coerceFarmTypeId(this.selectedFarmType as any);
+    if (typeId != null) {
+      this.filteredFarms = this.farmService.getFarmsByType(typeId);
     } else {
       this.filteredFarms = [];
     }

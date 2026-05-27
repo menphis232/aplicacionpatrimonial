@@ -1,0 +1,52 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Selección de Centro de Distribución</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancel()">Cancelar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <ion-list lines="full" *ngIf="!loading">
+    <ion-item>
+      <ion-label position="stacked">Tipo de Planta</ion-label>
+      <ion-select
+        [value]="selectedFarmType"
+        (ionChange)="onFarmTypeChange($event)"
+        placeholder="Seleccionar tipo de planta"
+        [compareWith]="compareFarmTypes"
+        interface="popover"
+        cancelText="Cancelar"
+        okText="Aceptar">
+        <ion-select-option *ngFor="let ft of farmTypes" [value]="ft">
+          {{ ft.description }}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-label position="stacked">Centro de Distribución</ion-label>
+      <ion-select
+        [value]="selectedFarm"
+        (ionChange)="onFarmChange($event)"
+        [disabled]="!selectedFarmType || filteredFarms.length === 0"
+        placeholder="Seleccionar centro"
+        [compareWith]="compareFarms"
+        interface="popover"
+        cancelText="Cancelar"
+        okText="Aceptar">
+        <ion-select-option *ngFor="let f of filteredFarms" [value]="f">
+          {{ f.name }} ({{ f.code }})
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+  </ion-list>
+  <div class="ion-padding ion-text-center" *ngIf="loading">
+    <ion-spinner></ion-spinner>
+    <p>Cargando centros...</p>
+  </div>
+  <div class="ion-padding" *ngIf="!loading">
+    <ion-button expand="block" (click)="confirm()" [disabled]="!selectedFarmType">
+      Confirmar selección
+    </ion-button>
+  </div>
+</ion-content>

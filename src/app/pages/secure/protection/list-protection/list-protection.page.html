@@ -1,0 +1,94 @@
+<!-- <ion-header collapse="fade" [translucent]="true">
+  <ion-toolbar>
+    <ion-title>
+      Vulnerabilidad
+    </ion-title>
+    <ion-buttons slot="primary">
+      <ion-button (click)="filter()">
+        <ion-icon slot="icon-only" name="filter"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header> -->
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="fade" [translucent]="true">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-back-button text="Volver" defaultHref="/home"></ion-back-button>
+      </ion-buttons>
+      <ion-title>Listado de Protección</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="content-container">
+    <!-- Search Bar -->
+    <div class="search-container animate__animated animate__fadeIn">
+      <ion-searchbar 
+        placeholder="Buscar protección..." 
+        animated="true"
+        class="custom-searchbar">
+      </ion-searchbar>
+    </div>
+
+    <!-- Skeletons -->
+    <ng-container *ngIf="!content_loaded">
+      <div class="cards-grid">
+        <div class="vulnerability-card skeleton" *ngFor="let i of [].constructor(6)">
+          <div class="card-header">
+            <ion-skeleton-text animated style="width: 40%"></ion-skeleton-text>
+            <ion-skeleton-text animated style="width: 20%"></ion-skeleton-text>
+          </div>
+          <div class="card-content">
+            <ion-skeleton-text animated style="width: 60%"></ion-skeleton-text>
+            <ion-skeleton-text animated style="width: 80%"></ion-skeleton-text>
+            <ion-skeleton-text animated style="width: 40%"></ion-skeleton-text>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Content -->
+    <ng-container *ngIf="content_loaded">
+      <div class="cards-grid animate__animated animate__fadeIn">
+        <div class="vulnerability-card" *ngFor="let item of dataList" [routerLink]="['../protection-details', item.id]">
+          <div class="card-header">
+            <div class="header-info">
+              <ion-icon name="shield-outline" class="card-icon"></ion-icon>
+              <div class="header-text">
+                <h2>{{ item.farm.name }}</h2>
+                <p class="date">{{ item.created_at | date:'dd MMM, yyyy':'':'es' }}</p>
+              </div>
+            </div>
+            <ion-badge class="status-badge" color="primary">Activo</ion-badge>
+          </div>
+          
+          <div class="card-content">
+            <div class="info-row">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+              <span>Resultado: {{ item.results }}</span>
+            </div>
+            <div class="info-row">
+              <ion-icon name="document-text-outline"></ion-icon>
+              <span>{{ item.observations }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="dataList?.length === 0">
+        <ion-icon name="document-text-outline"></ion-icon>
+        <h3>Sin registros</h3>
+        <p>No se encontraron registros de protección</p>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- FAB Button -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed" class="fab-button">
+    <ion-fab-button (click)="selectAction()" style="--background: #bb2223">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

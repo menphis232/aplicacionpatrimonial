@@ -1,0 +1,56 @@
+<ion-header>
+  <ion-toolbar class="ion-no-border">
+    <!-- <ion-buttons slot="end">
+      <ion-button color="primary" routerLink="/signup">
+        Sign up
+      </ion-button>
+    </ion-buttons> -->
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  <div class="ion-padding ion-full-height ion-flex ion-flex-center">
+
+    <div class="logo-container">
+      <img src="./assets/logos/logo.png" style="width: 50%;     margin-left: auto;
+    margin-right: auto;" />
+      <h1 class="logo-placeholder">
+  
+      </h1>
+      <p><b>Inicia sesión</b></p>
+    </div>
+
+    <form class="form-default" [formGroup]="signin_form" (ngSubmit)="login()">
+
+      <ion-list class="item-card-list" lines="none">
+        <ion-item>
+          <ion-label color="tertiary" position="stacked">Usuario</ion-label>
+          <ion-input formControlName="email" type="email" autocomplete="off"
+            placeholder="Ingresa tu Usuario"></ion-input>
+        </ion-item>
+
+        <ion-item class="ion-margin-top-small">
+          <ion-label color="tertiary" position="stacked">Contraseña</ion-label>
+          <ion-input formControlName="password" type="password" placeholder="Ingrese la Contraseña"></ion-input>
+        </ion-item>
+      </ion-list>
+
+      <ion-button class="ion-margin-top white" type="submit" expand="block" color="primary">
+        Iniciar sesión
+      </ion-button>
+
+      <!-- <ion-button color="primary" fill="clear" expand="block" class="ion-button-small ion-margin-top-medium" routerLink="/password-reset">
+        Forgot password?
+      </ion-button> -->
+    </form>
+
+    <div class="ion-text-center ion-margin-top">
+      <ion-text color="medium">
+        <small>&copy; {{current_year}} Jeanlogistics.</small>
+      </ion-text>
+    </div>
+
+  </div>
+
+</ion-content>

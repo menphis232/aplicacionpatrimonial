@@ -69,8 +69,8 @@
                 }
               ],
               "outputHashing": "all",
-              "baseHref": "/app/",
-              "deployUrl": "/app/"
+              "baseHref": "/",
+              "deployUrl": "/"
             },
             "capacitor": {
               "budgets": [

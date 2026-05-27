@@ -1,0 +1,82 @@
+<ion-header class="guard-sheet-header" mode="md">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" class="guard-sheet-back" (click)="back()" aria-label="Volver">
+        <ion-icon name="arrow-back" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title class="guard-sheet-title">Recorridos de seguridad</ion-title>
+  </ion-toolbar>
+
+  <ion-toolbar class="guard-search-toolbar">
+    <ion-searchbar
+      [placeholder]="placeholderText"
+      (ionInput)="onSearch($event)"
+      [debounce]="400"
+      class="guard-searchbar"
+      mode="ios"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="guard-sheet-body" [fullscreen]="true">
+  <div class="guard-sheet-inner">
+    <p class="guard-sheet-instruction">
+      Selecciona el guardia de seguridad que realizará el recorrido:
+    </p>
+
+    <div class="guard-list-container">
+      <ion-list lines="full" class="guard-list">
+        <ion-radio-group [(ngModel)]="selectedGuardId">
+          <ion-item *ngFor="let g of guards; trackBy: trackByGuardId" class="guard-item">
+            <ion-label>
+              <h2 class="guard-name">{{ g.first_name }} {{ g.last_name }}</h2>
+              <p class="guard-info">{{ g.farm?.name }} <span *ngIf="g.turn">| {{ g.turn?.description || g.turn?.name }}</span></p>
+            </ion-label>
+            <ion-radio slot="end" [value]="g.id" mode="md"></ion-radio>
+          </ion-item>
+        </ion-radio-group>
+      </ion-list>
+
+      <!-- Estado vacío -->
+      <div *ngIf="!loading && guards.length === 0" class="guard-empty-state">
+        <ion-icon name="search-outline"></ion-icon>
+        <p>No se encontraron guardias.</p>
+      </div>
+
+      <!-- Spinner de carga inicial -->
+      <div *ngIf="loading && guards.length === 0" class="guard-loading-state">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+
+      <ion-infinite-scroll 
+        [disabled]="infiniteDisabled" 
+        (ionInfinite)="loadMore($event)"
+        threshold="100px"
+      >
+        <ion-infinite-scroll-content
+          loadingSpinner="bubbles"
+          loadingText="Cargando más guardias..."
+        >
+        </ion-infinite-scroll-content>
+      </ion-infinite-scroll>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer class="guard-sheet-footer" mode="md">
+  <div class="guard-footer-actions">
+    <ion-button
+      expand="block"
+      class="guard-btn-continuar"
+      (click)="continue()"
+      [disabled]="selectedGuardId === null || selectedGuardId === undefined"
+    >
+      Continuar
+    </ion-button>
+
+    <ion-button expand="block" fill="outline" class="guard-btn-cancelar" (click)="cancel()">
+      Cancelar
+    </ion-button>
+  </div>
+</ion-footer>

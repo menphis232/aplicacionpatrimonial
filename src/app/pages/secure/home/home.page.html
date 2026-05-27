@@ -1,0 +1,223 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <app-cedis-header-selector 
+        (selectorClicked)="openFarmSelector()">
+      </app-cedis-header-selector>
+    </ion-buttons>
+    <ion-buttons slot="end">
+      <ion-button class="profile-button" routerLink="/settings">
+        <ion-icon name="person-circle-outline" class="profile-icon"></ion-icon>
+        <ion-label class="ion-hide-sm-down">{{usuario?.name}}</ion-label>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <!-- Welcome Section -->
+  <div class="welcome-section animate__animated animate__fadeIn">
+    <h2>Bienvenido, {{usuario?.name}}</h2>
+    <p class="subtitle">{{getCurrentDate() | date:'EEEE d MMMM, yyyy':'':'es'}}</p>
+  </div>
+
+  <!-- Farm Selection Section -->
+  <div class="farm-selection-section animate__animated animate__fadeIn">
+    <div class="section-header">
+      <ion-icon name="business-outline" class="section-icon"></ion-icon>
+      <h3>Selección de Centro de Distribución</h3>
+    </div>
+    
+    <ion-grid class="selection-grid">
+      <ion-row>
+        <ion-col size="12" size-md="6">
+          <div class="select-container">
+            <ion-label class="select-label">
+              <ion-icon name="layers-outline"></ion-icon>
+              Tipo de Planta
+            </ion-label>
+            <ion-select 
+              [(ngModel)]="selectedFarmType" 
+              (ionChange)="onFarmTypeChange($event)" 
+              placeholder="Seleccionar tipo de planta"
+              fill="outline"
+              shape="round"
+              class="custom-select"
+              interface="popover"
+              cancelText="Cancelar"
+              okText="Confirmar"
+              [compareWith]="compareFarmTypes">
+              <ion-select-option *ngFor="let farmType of farmTypes" [value]="farmType">
+                {{farmType.description}}
+              </ion-select-option>
+            </ion-select>
+          </div>
+        </ion-col>
+        
+        <ion-col size="12" size-md="6">
+          <div class="select-container">
+            <ion-label class="select-label">
+              <ion-icon name="location-outline"></ion-icon>
+              Centro de Distribución
+            </ion-label>
+            <ion-select 
+              [(ngModel)]="selectedFarm" 
+              (ionChange)="onFarmChange($event)" 
+              [disabled]="!selectedFarmType || filteredFarms.length === 0"
+              placeholder="Seleccionar centro de distribución"
+              fill="outline"
+              shape="round"
+              class="custom-select"
+              interface="popover"
+              cancelText="Cancelar"
+              okText="Confirmar"
+              [compareWith]="compareFarms">
+              <ion-select-option *ngFor="let farm of filteredFarms" [value]="farm">
+                {{farm.name}} ({{farm.code}})
+              </ion-select-option>
+            </ion-select>
+          </div>
+        </ion-col>
+      </ion-row>
+      
+      <!-- Info de selección actual -->
+      <ion-row *ngIf="selectedFarm && selectedFarmType" class="selection-info-row">
+        <ion-col size="12">
+          <div class="selection-info">
+            <div class="info-title">
+              <ion-icon name="checkmark-circle" color="success"></ion-icon>
+              <span>Selección Actual</span>
+            </div>
+            <div class="selected-items">
+              <div class="selected-item primary">
+                <ion-icon name="business"></ion-icon>
+                <div class="item-details">
+                  <span class="item-label">Tipo de Planta</span>
+                  <span class="item-value">{{selectedFarmType.description}}</span>
+                </div>
+              </div>
+              <div class="selected-item success">
+                <ion-icon name="storefront"></ion-icon>
+                <div class="item-details">
+                  <span class="item-label">Centro de Distribución</span>
+                  <span class="item-value">{{selectedFarm.name}} ({{selectedFarm.code}})</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+
+  <!-- Stats Cards -->
+  <ion-grid class="stats-grid">
+    <ion-row>
+      <ion-col size="12" size-md="6" size-lg="3">
+        <div class="stat-card animate__animated animate__fadeInUp">
+          <div class="stat-icon">
+            <ion-icon name="alert-circle"></ion-icon>
+          </div>
+          <div class="stat-info">
+            <h3>Incidentes</h3>
+            <p>{{stats?.incidents || '0'}} Total</p>
+          </div>
+        </div>
+      </ion-col>
+      <ion-col size="12" size-md="6" size-lg="3">
+        <div class="stat-card animate__animated animate__fadeInUp" style="animation-delay: 0.1s">
+          <div class="stat-icon">
+            <ion-icon name="shield"></ion-icon>
+          </div>
+          <div class="stat-info">
+            <h3>Vulnerabilidades</h3>
+            <p>{{stats?.vulnerabilities || '0'}} Activas</p>
+          </div>
+        </div>
+      </ion-col>
+      <ion-col size="12" size-md="6" size-lg="3">
+        <div class="stat-card animate__animated animate__fadeInUp" style="animation-delay: 0.2s">
+          <div class="stat-icon">
+            <ion-icon name="walk"></ion-icon>
+          </div>
+          <div class="stat-info">
+            <h3>Recorridos</h3>
+            <p>{{stats?.security_checks || '0'}} Completados</p>
+          </div>
+        </div>
+      </ion-col>
+      <ion-col size="12" size-md="6" size-lg="3">
+        <div class="stat-card animate__animated animate__fadeInUp" style="animation-delay: 0.3s">
+          <div class="stat-icon">
+            <ion-icon name="shield-checkmark"></ion-icon>
+          </div>
+          <div class="stat-info">
+            <h3>Evaluaciones</h3>
+            <p>{{stats?.evaluations || '0'}} Realizadas</p>
+          </div>
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Quick Actions -->
+  <div class="section-title">Acciones Rápidas</div>
+  <ion-grid class="quick-actions-grid">
+    <ion-row>
+      <ion-col size="6" size-md="4" size-lg="3" *ngFor="let action of quickActions; let i = index">
+        <div class="action-card animate__animated animate__fadeInUp fixed-height-card" 
+             [style.animation-delay]="i * 0.1 + 's'"
+             [routerLink]="action.route">
+          <ion-icon [name]="action.icon"></ion-icon>
+          <h3 class="action-title">{{action.title}}</h3>
+          <p class="action-description">{{action.description}}</p>
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Device Info -->
+  <div class="section-title">Información del Dispositivo</div>
+  <div class="device-info-card animate__animated animate__fadeInUp">
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12" size-md="4">
+          <div class="info-item">
+            <ion-icon name="phone-portrait"></ion-icon>
+            <div>
+              <h4>Modelo</h4>
+              <p>{{deviceInfo?.model || 'No disponible'}}</p>
+            </div>
+          </div>
+        </ion-col>
+        <ion-col size="12" size-md="4">
+          <div class="info-item">
+            <ion-icon name="logo-apple"></ion-icon>
+            <div>
+              <h4>Sistema Operativo</h4>
+              <p>{{deviceInfo?.operatingSystem || 'No disponible'}}</p>
+            </div>
+          </div>
+        </ion-col>
+        <ion-col size="12" size-md="4">
+          <div class="info-item">
+            <ion-icon name="code-working"></ion-icon>
+            <div>
+              <h4>Versión del SO</h4>
+              <p>{{deviceInfo?.osVersion || 'No disponible'}}</p>
+            </div>
+          </div>
+        </ion-col>
+        <ion-col size="12" size-md="4">
+          <div class="info-item">
+            <ion-icon name="git-branch"></ion-icon>
+            <div>
+              <h4>Versión de la App</h4>
+              <p>{{appVersion}}</p>
+            </div>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
+</ion-content>

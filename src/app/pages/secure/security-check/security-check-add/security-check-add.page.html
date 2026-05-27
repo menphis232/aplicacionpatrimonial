@@ -1,0 +1,287 @@
+<ion-content class="scadd-content">
+  <ng-container *ngIf="form">
+    <ng-container *ngIf="viewMode === 'scan'; else summary">
+      <ng-container *ngIf="formReady">
+        <div class="scadd-slide">
+          <!-- Header guardia -->
+          <div class="scadd-guard-header">
+            <div class="scadd-guard-icon-wrap">
+              <ion-icon name="person-circle-outline"></ion-icon>
+            </div>
+            <div class="scadd-guard-title">
+              <div class="scadd-guard-rol">Guardia</div>
+              <div class="scadd-guard-sub">
+                FOTO REQUERIDA PARA<br />
+                VALIDAR EL RECORRIDO
+              </div>
+            </div>
+          </div>
+
+          <!-- Foto del guardia (general) -->
+          <div class="scadd-photo-area">
+            <form [formGroup]="formFiles" style="width: 100%;" class="scadd-photo-form">
+              <take-photo name="" formControlName="files"></take-photo>
+            </form>
+          </div>
+
+          <!-- Progreso -->
+          <div class="scadd-progress-card">
+            <ion-icon name="bar-chart-outline" class="scadd-progress-icon"></ion-icon>
+            <div class="scadd-progress-text">
+              <div class="scadd-progress-title">Progreso del Recorrido</div>
+              <div class="scadd-progress-count">
+                {{ scannedAreas.length }} / {{ safetyToursDetails.length }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Pill de paso -->
+          <div class="scadd-step-pill">{{ currentAreaIndex + 1 }}</div>
+
+          <!-- Nombre del área -->
+          <div class="scadd-area-name">{{ currentAreaName }}</div>
+
+          <!-- Área verificada o por escanear -->
+          <ng-container *ngIf="isAreaScanned(currentAreaIndex); else scanCard">
+            <div class="scadd-area-verified">
+              <div class="scadd-area-verified-icon">
+                <ion-icon name="checkmark-circle-outline"></ion-icon>
+              </div>
+              <div class="scadd-area-verified-area-label">Área</div>
+              <div class="scadd-area-verified-area-name">
+                {{ DataAreas[currentAreaIndex]?.nameArea }}
+              </div>
+            </div>
+
+            <!-- Evidencia del área (fotos INDEPENDIENTES de la del guardia) -->
+            <div class="scadd-evidence-card">
+              <div class="scadd-evidence-header">
+                <ion-icon name="camera-outline" class="scadd-evidence-header-icon"></ion-icon>
+                <span class="scadd-evidence-header-title">Evidencia del Área</span>
+              </div>
+              <div class="scadd-evidence-body">
+                <form [formGroup]="formAreaFiles" style="width: 100%;">
+                  <take-photo
+                    name=""
+                    formControlName="files"
+                    [isMultiple]="true"
+                  ></take-photo>
+                </form>
+              </div>
+            </div>
+
+            <!-- Observaciones del guardia para esta área -->
+            <div class="scadd-observations-card">
+              <div class="scadd-observations-header">
+                <ion-icon name="document-text-outline" class="scadd-observations-header-icon"></ion-icon>
+                <span class="scadd-observations-header-title">Observaciones</span>
+              </div>
+              <div class="scadd-observations-body">
+                <ion-textarea
+                  class="scadd-observations-textarea"
+                  rows="3"
+                  placeholder="Escriba las observaciones del guardia para esta área"
+                  [(ngModel)]="DataAreas[currentAreaIndex].observations"
+                ></ion-textarea>
+              </div>
+            </div>
+
+            <!-- Detección de anomalías (siempre) -->
+            <div class="scadd-anomaly-card">
+              <div class="scadd-anomaly-header">
+                <ion-icon name="warning" class="scadd-anomaly-header-icon"></ion-icon>
+                <span class="scadd-anomaly-header-title">Detección de Anomalías</span>
+              </div>
+
+              <div class="scadd-anomaly-toggle-row">
+                <div class="scadd-anomaly-toggle-label">
+                  <ion-icon name="warning" color="warning" class="scadd-anomaly-warn-icon"></ion-icon>
+                  <div>
+                    <strong>¿Se detectó alguna anomalía?</strong>
+                    <div class="scadd-anomaly-toggle-hint">Marque si encontró irregularidades</div>
+                  </div>
+                </div>
+                <ion-toggle
+                  [checked]="DataAreas[currentAreaIndex]?.has_anomaly"
+                  (ionChange)="toggleAnomaly(currentAreaIndex)"
+                  color="danger"
+                ></ion-toggle>
+              </div>
+
+              <ng-container *ngIf="DataAreas[currentAreaIndex]?.has_anomaly">
+                <div class="scadd-anomaly-desc-section">
+                  <div class="scadd-anomaly-desc-label">
+                    <ion-icon name="create" color="warning" class="scadd-anomaly-desc-icon"></ion-icon>
+                    <strong>Descripción Detallada de la Anomalía</strong>
+                  </div>
+                  <ion-textarea
+                    class="scadd-anomaly-textarea"
+                    rows="4"
+                    placeholder="Describa detalladamente qué anomalía encontró, su ubicación y características"
+                    [(ngModel)]="DataAreas[currentAreaIndex].anomaly_description"
+                  ></ion-textarea>
+                </div>
+              </ng-container>
+            </div>
+
+            <!-- Checklist (solo si is_controlled) -->
+            <ng-container *ngIf="DataAreas[currentAreaIndex]?.is_controlled">
+              <div class="scadd-checklist-card">
+                <div class="scadd-checklist-header">
+                  <ion-icon name="checkbox-outline" class="scadd-checklist-header-icon"></ion-icon>
+                  <span class="scadd-checklist-header-title">Checklist de Seguridad</span>
+                </div>
+                <div class="scadd-checklist-list">
+                  <div class="scadd-checklist-item" *ngFor="let q of safetyTourQuestions; let qi = index">
+                    <div class="scadd-checklist-item-number">{{ qi + 1 }}</div>
+                    <div class="scadd-checklist-item-label">{{ q.description }}</div>
+                    <div class="scadd-checklist-answers">
+                      <button class="scadd-answer-btn"
+                        [class.scadd-answer-si]="getQuessAnswer(currentAreaIndex, q.id) === true"
+                        (click)="setQuessAnswer(currentAreaIndex, q.id, true)">Sí</button>
+                      <button class="scadd-answer-btn"
+                        [class.scadd-answer-no]="getQuessAnswer(currentAreaIndex, q.id) === false"
+                        (click)="setQuessAnswer(currentAreaIndex, q.id, false)">No</button>
+                      <button class="scadd-answer-btn"
+                        [class.scadd-answer-na]="getQuessAnswer(currentAreaIndex, q.id) === null"
+                        (click)="setQuessAnswer(currentAreaIndex, q.id, null)">No aplica</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </ng-container>
+
+          <ng-template #scanCard>
+            <div class="scadd-area-scan" (click)="scanQrCostCenter(currentAreaIndex)">
+              <div class="scadd-area-scan-icon">
+                <ion-icon name="qr-code-outline"></ion-icon>
+              </div>
+              <div class="scadd-area-scan-title">Escanear Area</div>
+              <div class="scadd-area-scan-instruction">
+                Toque para escanear el código QR del área
+              </div>
+            </div>
+          </ng-template>
+
+          <!-- Botones Siguiente / Finalizar -->
+          <div class="scadd-inside-actions">
+            <ion-button expand="block" class="scadd-inside-next"
+              (click)="nextSlide()" [disabled]="!isAreaScanned(currentAreaIndex)">
+              Siguiente
+            </ion-button>
+            <ion-button expand="block" class="scadd-inside-finish" (click)="finishScan()">
+              Finalizar
+            </ion-button>
+          </div>
+
+          <div class="scadd-spacer"></div>
+
+          <!-- Bottom nav tabs -->
+          <div class="scadd-bottom-nav">
+            <ion-button fill="clear" color="medium" (click)="prevSlide()" [disabled]="currentAreaIndex === 0">
+              <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
+              Anterior
+            </ion-button>
+            <ion-button fill="clear" color="primary" (click)="nextSlide()" [disabled]="!isAreaScanned(currentAreaIndex)">
+              Siguiente
+              <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+
+    <!-- ═══════ RESUMEN DEL RECORRIDO ═══════ -->
+    <ng-template #summary>
+      <div class="scadd-summary">
+        <!-- Header rojo -->
+        <div class="scadd-summary-header">
+          <div class="scadd-summary-header-badge">
+            <ion-icon name="business-outline"></ion-icon>
+            <span>{{ farmName | uppercase }}</span>
+          </div>
+          <div class="scadd-summary-header-check">
+            <ion-icon name="checkmark-circle"></ion-icon>
+          </div>
+          <div class="scadd-summary-header-title">
+            Resumen del<br/>Recorrido de<br/>Seguridad
+          </div>
+        </div>
+
+        <!-- 4 tarjetas de estadísticas -->
+        <div class="scadd-stats-grid">
+          <div class="scadd-stat-card">
+            <ion-icon name="scan-outline" class="scadd-stat-icon scadd-stat-red"></ion-icon>
+            <div class="scadd-stat-value">{{ scannedAreas.length }}</div>
+            <div class="scadd-stat-label">ÁREAS ESCANEADAS</div>
+          </div>
+          <div class="scadd-stat-card">
+            <ion-icon name="camera-outline" class="scadd-stat-icon scadd-stat-dark"></ion-icon>
+            <div class="scadd-stat-value">{{ totalEvidencias }}</div>
+            <div class="scadd-stat-label">EVIDENCIAS TOTALES</div>
+          </div>
+          <div class="scadd-stat-card">
+            <ion-icon name="warning-outline" class="scadd-stat-icon scadd-stat-yellow"></ion-icon>
+            <div class="scadd-stat-value">{{ totalAnomalias }}</div>
+            <div class="scadd-stat-label">ANOMALÍAS DETECTADAS</div>
+          </div>
+          <div class="scadd-stat-card">
+            <ion-icon name="time-outline" class="scadd-stat-icon scadd-stat-dark"></ion-icon>
+            <div class="scadd-stat-value scadd-stat-red-text">{{ duracion }}</div>
+            <div class="scadd-stat-label">DURACIÓN</div>
+          </div>
+        </div>
+
+        <!-- Título áreas procesadas -->
+        <div class="scadd-processed-title">
+          <ion-icon name="list-outline"></ion-icon>
+          <span>Áreas Procesadas</span>
+        </div>
+
+        <!-- Lista de áreas -->
+        <div class="scadd-processed-list">
+          <div class="scadd-processed-item" *ngFor="let a of scannedAreas; let i = index">
+            <div class="scadd-processed-number">{{ i + 1 }}</div>
+            <div class="scadd-processed-info">
+              <div class="scadd-processed-name">{{ a.nameArea }}</div>
+              <div class="scadd-processed-meta">
+                {{ a.arregloFoto?.length || 0 }} evidencia(s)
+              </div>
+              <div class="scadd-processed-anomaly" *ngIf="a.has_anomaly">
+                <ion-icon name="warning" color="warning"></ion-icon>
+                Anomalía detectada
+              </div>
+            </div>
+            <ion-icon name="checkmark-circle" class="scadd-processed-check"></ion-icon>
+          </div>
+        </div>
+
+        <!-- Botones -->
+        <div class="scadd-summary-actions">
+          <ion-button expand="block" class="scadd-add-area-btn" fill="outline" (click)="addAreaFromSummary()" [disabled]="isSaving">
+            <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+            Añadir Área
+          </ion-button>
+
+          <ion-button expand="block" class="scadd-save-btn" (click)="saveAndClose()" [disabled]="isSaving">
+            <ng-container *ngIf="!isSaving">
+              <ion-icon name="save-outline" slot="start"></ion-icon>
+              Guardar Recorrido
+            </ng-container>
+            <ng-container *ngIf="isSaving">
+              <ion-spinner name="crescent" slot="start" style="margin-right:8px;--color:#fff"></ion-spinner>
+              Guardando… (puede tardar con muchas áreas)
+            </ng-container>
+          </ion-button>
+          <ion-progress-bar
+            *ngIf="isSaving"
+            class="scadd-save-progress"
+            type="indeterminate"
+            color="light"
+          ></ion-progress-bar>
+        </div>
+      </div>
+    </ng-template>
+  </ng-container>
+</ion-content>

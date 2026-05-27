@@ -1,0 +1,69 @@
+<ion-header collapse="fade" [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button text="Volver" defaultHref="/list-protection"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Agregar Protección</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="px-4 py-2">
+  <form [formGroup]="form">
+
+    <!-- Centro de costo -->
+    <div class=" p-4 mb-4">
+      <!-- <h2>Centro de costo</h2> -->
+      <mat-form-field appearance="fill" class="mb-4 w-full">
+        <mat-label>Centro de costo</mat-label>
+        <mat-select (selectionChange)="cambioCentro($event)" formControlName="farm_id">
+          <mat-option value="null">Seleccione</mat-option>
+          <mat-option *ngFor="let option of farmOptions" [value]="option">{{ option.name }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+  
+    <!--NUEVA SECCION-->
+    <div class="border p-4 mb-4">
+    <div formArrayName="sections" *ngFor="let section of form.get('sections')['controls']; let i = index">
+      <div [formGroupName]="i" class="border p-4 mb-4">
+        <h3 class="text-lg font-semibold mb-2">{{ section.value.name }}</h3>
+    
+        <div formArrayName="questions" *ngFor="let question of section.get('questions')['controls']; let j = index" class="mb-4">
+          <div [formGroupName]="j" class="flex flex-col space-y-2">
+            <label class="font-medium">{{ question.value.name }}</label>
+        
+            <!-- Opciones como radio buttons -->
+            <div *ngIf="question.get('answers').value.length" class="flex flex-col space-y-1">
+              <mat-radio-group formControlName="answer_id">
+                <mat-radio-button *ngFor="let answer of question.get('answers').controls" [value]="answer.get('id').value">
+                  {{ answer.get('name').value }}
+                </mat-radio-button>
+              </mat-radio-group>
+            </div>
+        
+            <!-- Input para respuestas tipo texto -->
+            <input *ngIf="question.value.type === 'text'" matInput formControlName="answer_text" type="text" placeholder="Ingrese su respuesta aquí" />
+          </div>
+        </div>
+        
+      </div>
+    </div>
+    </div>
+
+    <div class=" p-4 mb-4">
+      <!-- <h2>Dirección</h2> -->
+      <mat-form-field appearance="fill" class="mb-4 w-full">
+        <mat-label>Observaciones</mat-label>
+        <input matInput formControlName="observations" type="text" placeholder="">
+      </mat-form-field>
+    </div>
+
+    <!-- Botón para guardar -->
+    <div class="w-full px-4 pb-4">
+      <button mat-stroked-button color="primary" class="w-full" (click)="save()" style="background-color: #bb2223; color: white;">
+        Guardar
+      </button>
+    </div>
+  </form>
+</ion-content>

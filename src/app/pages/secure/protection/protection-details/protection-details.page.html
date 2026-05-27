@@ -1,0 +1,75 @@
+<ion-content>
+  <ion-header collapse="fade" [translucent]="true">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-back-button text="Volver" defaultHref="/list-protection"></ion-back-button>
+      </ion-buttons>
+      <ion-title>Detalle de Protección</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div class="content-container" *ngIf="vulnerability">
+    <!-- Header Section -->
+    <div class="detail-header animate__animated animate__fadeIn">
+      <div class="header-content">
+        <div class="header-top">
+          <h1>{{ vulnerability.farm?.name }}</h1>
+          <ion-badge color="primary">Activo</ion-badge>
+        </div>
+        <div class="meta-info">
+          <span class="date">
+            <ion-icon name="calendar-outline"></ion-icon>
+            {{ vulnerability.created_at | date:'dd MMM, yyyy':'':'es' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Información Principal -->
+    <div class="info-section animate__animated animate__fadeInUp">
+      <h2 class="section-title">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        Información General
+      </h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Resultado</label>
+          <div class="value-container">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            <span>{{ vulnerability.results }}</span>
+          </div>
+        </div>
+        <div class="info-item full-width">
+          <label>Observaciones</label>
+          <div class="value-container">
+            <ion-icon name="document-text-outline"></ion-icon>
+            <span>{{ vulnerability.observations }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Evidencias -->
+    <div class="evidence-section animate__animated animate__fadeInUp" 
+         *ngIf="vulnerability.files?.length > 0">
+      <h2 class="section-title">
+        <ion-icon name="images-outline"></ion-icon>
+        Evidencia Fotográfica
+      </h2>
+      <div class="evidence-grid">
+        <div class="evidence-card" *ngFor="let file of vulnerability.files">
+          <div class="image-container">
+            <img [src]="file.extension !== 'jpg' && file.extension !== 'png' && file.extension !== 'jpeg' ? 
+                       'assets/images/logos/document.png' : rutaImagen + file.name" 
+                 [alt]="file.original_name"
+                 loading="lazy">
+          </div>
+          <div class="evidence-info">
+            <h4>{{ file.original_name }}</h4>
+            <p>{{ file.comment }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>
